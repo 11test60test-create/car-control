@@ -8,32 +8,69 @@
   <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script>
-    // *** https://script.google.com/macros/s/AKfycbwiE0G9GwTvbLl2ebATqk_WdM9u1d6nUzTKYryvcPpffPd3EWo6oUe45mkvQVjHku1BhQ/exec ***
-    const API_URL = "นำ_URL_APPS_SCRIPT_มาวางตรงนี้";
+    // ใส่ URL เว็บแอปจาก Apps Script ของคุณตรงนี้
+    const API_URL = "https://script.google.com/macros/s/AKfycbwiE0G9GwTvbLl2ebATqk_WdM9u1d6nUzTKYryvcPpffPd3EWo6oUe45mkvQVjHku1BhQ/exec";
   </script>
   <style>
-    body { background-color: #f4f7fc; font-family: 'Kanit', sans-serif; }
-    .header-bar { background-color: #0b192c; color: white; padding: 20px; }
-    .stat-card { background: white; border-radius: 12px; padding: 20px; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
-    .stat-number { font-size: 32px; font-weight: bold; margin-top: 5px; }
-    .card-panel { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: #f4f7fc;
+      font-family: 'Kanit', sans-serif;
+      overflow-x: hidden;
+    }
+    .header-bar { 
+      background-color: #0b192c; 
+      color: white; 
+      padding: 20px 30px; 
+      width: 100%;
+    }
+    .main-container {
+      padding: 20px 30px;
+      width: 100%;
+    }
+    .stat-card { 
+      background: white; 
+      border-radius: 12px; 
+      padding: 20px; 
+      border: none; 
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); 
+    }
+    .stat-number { 
+      font-size: 32px; 
+      font-weight: bold; 
+      margin-top: 5px; 
+    }
+    .card-panel { 
+      background: white; 
+      border-radius: 12px; 
+      padding: 20px; 
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); 
+      height: 100%;
+    }
     .fc-theme-standard td, .fc-theme-standard th { border-color: #f0f0f0; }
     .fc-button-primary { background-color: #0d6efd !important; border-color: #0d6efd !important; }
-    .booking-item { background: #f8f9fa; border-left: 4px solid #0d6efd; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+    .booking-item { 
+      background: #f8f9fa; 
+      border-left: 4px solid #0d6efd; 
+      border-radius: 6px; 
+      padding: 12px; 
+      margin-bottom: 10px; 
+    }
   </style>
 </head>
 <body>
 
   <!-- แถบหัวข้อหลัก -->
-  <div class="header-bar mb-4">
-    <div class="container-fluid">
-      <h4 class="m-0">🚗 ระบบควบคุมรถสำนักงาน</h4>
-      <small class="text-white-50">ระบบบันทึกและติดตามการใช้รถประจำวัน</small>
-    </div>
+  <div class="header-bar">
+    <h4 class="m-0">🚗 ระบบควบคุมรถสำนักงาน</h4>
+    <small class="text-white-50">ระบบบันทึกและติดตามการใช้รถประจำวัน</small>
   </div>
 
-  <div class="container-fluid px-4">
-    <!-- แดชบอร์ดสรุปตัวเลข -->
+  <div class="main-container">
+    <!-- สรุปตัวเลข -->
     <div class="row g-3 mb-4">
       <div class="col-md-3"><div class="stat-card">🚗 รถทั้งหมด<div class="stat-number text-dark" id="totalCars">2</div></div></div>
       <div class="col-md-3"><div class="stat-card">📅 ใช้งานวันนี้<div class="stat-number text-primary" id="usedToday">0</div></div></div>
@@ -43,14 +80,14 @@
 
     <div class="row g-4">
       <!-- ปฏิทิน -->
-      <div class="col-md-8">
+      <div class="col-lg-8">
         <div class="card-panel">
           <div id="calendar"></div>
         </div>
       </div>
 
-      <!-- รายละเอียดการใช้รถ -->
-      <div class="col-md-4">
+      <!-- รายละเอียด -->
+      <div class="col-lg-4">
         <div class="card-panel">
           <h5 class="mb-3 font-weight-bold">การใช้รถประจำวัน</h5>
           <div id="bookingDetails" class="text-muted mb-3">กรุณาคลิกเลือกวันที่บนปฏิทินเพื่อดูข้อมูล</div>
