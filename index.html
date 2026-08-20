@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบควบคุมรถสำนักงาน</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // *** https://script.google.com/macros/s/AKfycbwiE0G9GwTvbLl2ebATqk_WdM9u1d6nUzTKYryvcPpffPd3EWo6oUe45mkvQVjHku1BhQ/exec ***
+    const API_URL = "นำ_URL_APPS_SCRIPT_มาวางตรงนี้";
+  </script>
+  <style>
+    body { background-color: #f4f7fc; font-family: 'Kanit', sans-serif; }
+    .header-bar { background-color: #0b192c; color: white; padding: 20px; }
+    .stat-card { background: white; border-radius: 12px; padding: 20px; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .stat-number { font-size: 32px; font-weight: bold; margin-top: 5px; }
+    .card-panel { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .fc-theme-standard td, .fc-theme-standard th { border-color: #f0f0f0; }
+    .fc-button-primary { background-color: #0d6efd !important; border-color: #0d6efd !important; }
+    .booking-item { background: #f8f9fa; border-left: 4px solid #0d6efd; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- แถบหัวข้อหลัก -->
+  <div class="header-bar mb-4">
+    <div class="container-fluid">
+      <h4 class="m-0">🚗 ระบบควบคุมรถสำนักงาน</h4>
+      <small class="text-white-50">ระบบบันทึกและติดตามการใช้รถประจำวัน</small>
+    </div>
+  </div>
+
+  <div class="container-fluid px-4">
+    <!-- แดชบอร์ดสรุปตัวเลข -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><div class="stat-card">🚗 รถทั้งหมด<div class="stat-number text-dark" id="totalCars">2</div></div></div>
+      <div class="col-md-3"><div class="stat-card">📅 ใช้งานวันนี้<div class="stat-number text-primary" id="usedToday">0</div></div></div>
+      <div class="col-md-3"><div class="stat-card">🟢 รถพร้อมใช้<div class="stat-number text-success" id="readyCars">2</div></div></div>
+      <div class="col-md-3"><div class="stat-card">🔧 ซ่อมบำรุง<div class="stat-number text-danger">0</div></div></div>
+    </div>
+
+    <div class="row g-4">
+      <!-- ปฏิทิน -->
+      <div class="col-md-8">
+        <div class="card-panel">
+          <div id="calendar"></div>
+        </div>
+      </div>
+
+      <!-- รายละเอียดการใช้รถ -->
+      <div class="col-md-4">
+        <div class="card-panel">
+          <h5 class="mb-3 font-weight-bold">การใช้รถประจำวัน</h5>
+          <div id="bookingDetails" class="text-muted mb-3">กรุณาคลิกเลือกวันที่บนปฏิทินเพื่อดูข้อมูล</div>
+          <button class="btn btn-primary w-100 py-2 fw-bold" data-bs-toggle="modal" data-bs-target="#addModal">+ เพิ่มรายการใช้รถ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างเพิ่มรายการ -->
+  <div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">บันทึกการใช้รถ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="bookingForm">
+            <div class="mb-2"><label class="form-label">รุ่นรถ</label><input type="text" id="carName" class="form-control" placeholder="เช่น MG" required></div>
+            <div class="mb-2"><label class="form-label">ทะเบียนรถ</label><input type="text" id="plate" class="form-control" placeholder="เช่น กษ 9283 ลพบุรี" required></div>
+            <div class="mb-2"><label class="form-label">วันที่ใช้งาน</label><input type="date" id="date" class="form-control" required></div>
+            <div class="mb-2"><label class="form-label">ช่วงเวลา</label><input type="text" id="time" class="form-control" value="08:30น. - 16:30น." required></div>
+            <div class="mb-2"><label class="form-label">สถานที่ / จุดหมาย</label><input type="text" id="location" class="form-control" placeholder="เช่น อ.เมือง" required></div>
+            <div class="mb-3"><label class="form-label">ชื่อผู้ใช้รถ</label><input type="text" id="userName" class="form-control" placeholder="เช่น ประมวล" required></div>
+            <button type="submit" class="btn btn-primary w-100 py-2">บันทึกข้อมูล</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script>
+    let allBookings = [];
+    let calendar;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const calendarEl = document.getElementById('calendar');
+      calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        locale: 'th',
+        buttonText: { today: 'วันนี้' },
+        dateClick: (info) => showDetails(info.dateStr),
+        events: []
+      });
+      calendar.render();
+      await fetchBookings();
+    });
+
+    async function fetchBookings() {
+      try {
+        const res = await fetch(API_URL);
+        allBookings = await res.json();
+        
+        const todayStr = new Date().toISOString().split('T')[0];
+        const todayCount = allBookings.filter(b => b.date === todayStr).length;
+        document.getElementById('usedToday').innerText = todayCount;
+
+        const events = allBookings.map(b => ({
+          title: `🚗 ${b.carName}`,
+          start: b.date,
+          allDay: true
+        }));
+        
+        calendar.removeAllEvents();
+        calendar.addEventSource(events);
+      } catch (err) {
+        console.error("Error loading data:", err);
+      }
+    }
+
+    function showDetails(dateStr) {
+      document.getElementById('date').value = dateStr;
+      const list = allBookings.filter(b => b.date === dateStr);
+      const container = document.getElementById('bookingDetails');
+      
+      if(list.length === 0) {
+        container.innerHTML = `<p class="text-muted p-2">วันที่ ${dateStr} ไม่มีรายการใช้รถ</p>`;
+        return;
+      }
+      
+      container.innerHTML = list.map(b => `
+        <div class="booking-item">
+          <div class="fw-bold text-dark">🚗 ${b.carName} (ทะเบียน: ${b.plate})</div>
+          <div class="small text-secondary mt-1">
+            📅 วันที่: ${b.date}<br>
+            🕒 เวลา: ${b.time}<br>
+            📍 สถานที่: ${b.location}<br>
+            👤 ผู้ใช้รถ: ${b.userName}
+          </div>
+          <button onclick="deleteBooking(${b.id})" class="btn btn-sm btn-outline-danger mt-2">ลบรายการ</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.innerText = "กำลังบันทึก...";
+
+      const data = {
+        action: "add",
+        carName: document.getElementById('carName').value,
+        plate: document.getElementById('plate').value,
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value,
+        location: document.getElementById('location').value,
+        userName: document.getElementById('userName').value
+      };
+
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify(data) });
+      btn.disabled = false;
+      btn.innerText = "บันทึกข้อมูล";
+      bootstrap.Modal.getInstance(document.getElementById('addModal')).hide();
+      await fetchBookings();
+    });
+
+    async function deleteBooking(id) {
+      if(confirm('คุณต้องการลบรายการใช้รถนี้ใช่หรือไม่?')) {
+        await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: "delete", id: id }) });
+        await fetchBookings();
+        document.getElementById('bookingDetails').innerHTML = 'ลบรายการเรียบร้อยแล้ว';
+      }
+    }
+  </script>
+</body>
+</html>
